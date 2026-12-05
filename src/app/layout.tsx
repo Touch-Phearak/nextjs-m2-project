@@ -36,13 +36,13 @@ export default function RootLayout(
        {/* call navbar component */}
        <Suspense fallback={<h1 className="text-9xl text-center">Loading...</h1>}>
        <NavbarComponent/>
-       <img
+       {/* <img
           src={"https://images.pexels.com/photos/31256342/pexels-photo-31256342.jpeg?cs=srgb&dl=pexels-optical-chemist-340351297-31256342.jpg&fm=jpg"}
         
         alt="sun-flower"
         width={500}
         height={500}
-        />
+        /> */}
         <h1 className={googleSans.className}>ជម្រាបសួរ!បាទ!!!</h1>
 
         

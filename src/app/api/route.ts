@@ -1,14 +1,9 @@
 // support with HTTP method
 // GET, POST, PUT,PATCH, DELETE, UPDATE, OPTION, HEADER
-import { NextResponse } from "next/server"
-// NextResponse, NextRequest 
-export function GET(req:NextResponse){
-  const cookies = req.cookies.get('koko-secret');
-  const person = {
-    "name": "yaya",
-    "age":18,
-    "dob":"11-08-2005"
-    }
+import { NextRequest, NextResponse } from "next/server";
+
+export function GET(req: NextRequest) {
+  const cookies = req.cookies.get("koko-secret");
   return NextResponse.json(cookies);
 }
 

@@ -5,8 +5,6 @@ import {
   LayoutDashboard,
   Settings,
 } from "lucide-react";
-import { cn } from "cn";
-
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -155,26 +153,14 @@ const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
   );
 };
 
-interface SidebarComponentProps {
-  className?: string;
-}
-
-export default function DashboardLayout(
-  {
-    className,
-    children,
-    users,
-    team,
-    products
-  }: {
-    className: SidebarComponentProps,
-    children: React.ReactNode,
-    users: React.ReactNode,
-    team: React.ReactNode,
-    products: React.ReactNode
-  }) {
+export default function DashboardLayout({
+  children,
+  users,
+  team,
+  products,
+}: LayoutProps<"/dashboard">) {
   return (
-    <SidebarProvider className={cn(className)}>
+    <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
