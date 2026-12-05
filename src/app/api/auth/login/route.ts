@@ -1,106 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-function getErrorMessage(
-  responseBody: Record<string, unknown>,
-  status: number
-) {
-  if (typeof responseBody.message === "string") {
-    return responseBody.message;
-  }
-
-  const apiError = responseBody.error;
-  if (typeof apiError === "object" && apiError !== null) {
-    const description = (apiError as Record<string, unknown>).description;
-    if (typeof description === "string") {
-      return description;
-    }
-    if (typeof description === "object" && description !== null) {
-      const details = Object.values(description).filter(
-        (value): value is string => typeof value === "string"
-      );
-      if (details.length > 0) {
-        return details.join(" ");
-      }
-    }
-  }
-
-  return `Login failed (${status})`;
-}
-
 export async function POST(request: NextRequest) {
-  let loginData: unknown;
-
   try {
-    loginData = await request.json();
-  } catch {
-    return NextResponse.json(
-      { message: "Invalid login request body" },
-      { status: 400 }
-    );
-  }
+    const body = await request.json();
+    const email = typeof body?.email === "string" ? body.email.trim() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
 
-  const baseUrl = process.env.ISHOP_BASE_URL?.replace(/\/+$/, "");
-  if (!baseUrl) {
-    console.error("ISHOP_BASE_URL is not configured");
-    return NextResponse.json(
-      { message: "Login service is not configured" },
-      { status: 500 }
-    );
-  }
+    if (!email || !password) {
+      return NextResponse.json(
+        { message: "Email and password are required" },
+        { status: 400 }
+      );
+    }
 
-  try {
-    const response = await fetch(`${baseUrl}/users/user-login`, {
+    const response = await fetch(`${process.env.ISHOP_BASE_URL}/auth/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(loginData),
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
     });
-    const rawText = await response.text();
-    let responseData: unknown = {};
 
-    if (rawText) {
-      try {
-        responseData = JSON.parse(rawText);
-      } catch {
-        return NextResponse.json(
-          { message: "Invalid response from login server" },
-          { status: response.ok ? 502 : response.status }
-        );
-      }
-    }
-
-    const responseBody =
-      typeof responseData === "object" &&
-      responseData !== null &&
-      !Array.isArray(responseData)
-        ? (responseData as Record<string, unknown>)
-        : {};
+    const data = await response.json().catch(() => null);
 
     if (!response.ok) {
       return NextResponse.json(
-        { message: getErrorMessage(responseBody, response.status) },
+        {
+          message:
+            data?.message ||
+            (response.status === 401
+              ? "Invalid email or password"
+              : "Login failed"),
+        },
         { status: response.status }
       );
     }
 
-    if (typeof responseBody.refreshToken === "string") {
+    const refreshToken = data?.refreshToken;
+    if (refreshToken) {
       const cookieStore = await cookies();
-      cookieStore.set("refresh_ishop_token", responseBody.refreshToken, {
+      cookieStore.set("refresh_ishop_token", refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
       });
     }
 
-    return NextResponse.json(responseData, { status: 200 });
-  } catch (error: unknown) {
-    console.error("Login route error:", error);
+    return NextResponse.json(data, { status: 200 });
+  } catch (error) {
+    console.error("Login error:", error);
     return NextResponse.json(
-      { message: "Login request could not be completed" },
-      { status: 502 }
+      { message: "Internal server error" },
+      { status: 500 }
     );
   }
 }

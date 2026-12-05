@@ -1,16 +1,16 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
 export function proxy(request: NextRequest) {
-  const refreshToken = request.cookies.get("refresh_ishop_token");
 
-  if (!refreshToken?.value && request.nextUrl.pathname.startsWith("/dashboard")) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  console.log("=======> Proxy will render Here <=========")
+
+  const refreshToken = request.cookies.get('refresh_ishop_token'); 
+
+  console.log(`=======> RefreshToken in Proxy: ${refreshToken} <=========`)
+
+  if (!refreshToken?.value && request.nextUrl.pathname.startsWith('/dashboard')) {
+
+    return NextResponse.redirect(new URL('/login', request.url))
   }
-
-  return NextResponse.next();
 }
-
-export const config = {
-  matcher: ["/dashboard/:path*"],
-};

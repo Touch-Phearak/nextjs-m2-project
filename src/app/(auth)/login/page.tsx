@@ -1,7 +1,8 @@
-import LoginForm from '@/components/form/auth/Loginform';
+"use client"
+import LoginForm from '@/components/form/auth/LoginForm';
 import React from 'react'
 
-export default function login() {
+export default function LoginPage() {
   return (
       <div>
         <LoginForm/>
