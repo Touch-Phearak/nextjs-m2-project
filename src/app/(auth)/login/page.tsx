@@ -1,11 +1,9 @@
-"use client"
-import LoginForm from '@/components/form/auth/LoginForm';
-import React from 'react'
+import LoginFormController from "@/components/form/auth/LoginFormController";
 
 export default function LoginPage() {
   return (
-      <div>
-        <LoginForm/>
+    <div className="flex min-h-screen items-center justify-center">
+      <LoginFormController />
     </div>
-  )
+  );
 }

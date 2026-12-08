@@ -62,7 +62,7 @@ export default function RegisterForm() {
     setServerMessage(null);
 
     try {
-      const response = await fetch(`${process.env.ISHOP_BASE_URL}/auth/register`, {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -93,10 +93,10 @@ export default function RegisterForm() {
         type: "success",
         text:
           responseData?.message ||
-          "Account created successfully! Redirecting to login...",
+          "Demo registration succeeded. Redirecting to dashboard...",
       });
 
-      router.push("/login");
+      router.replace("/dashboard");
     } catch (error) {
       console.error("Registration error:", error);
       setServerMessage({

@@ -74,6 +74,11 @@ const sidebarData: SidebarData = {
         { label: "Team", icon: ClipboardList, href: "/dashboard/team" },
         { label: "User", icon: BarChart3, href: "/dashboard/users" },
         { label: "Products", icon: BarChart3, href: "/dashboard/products" },
+        {
+          label: "Data Table",
+          icon: ClipboardList,
+          href: "/dashboard/data-table",
+        },
       ],
     },
   ],
